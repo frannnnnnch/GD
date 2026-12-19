@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070b24">
+  <meta name="description" content="NEON RUSH : jeu de plateforme rythmique 2D cyberpunk, 50 niveaux, 5 mondes, 8 formes, musiques procédurales.">
+  <title>NEON RUSH — Jeu de plateforme rythmique</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============================ MENU PRINCIPAL ============================ -->
+  <section id="screen-menu" class="screen active" aria-label="Menu principal">
+    <div class="menu-bg" aria-hidden="true"></div>
+    <header class="top-strip">
+      <span class="chip chip-credit">◈ <span data-wallet>0</span> crédits</span>
+      <span class="chip" id="menu-progress-chip">0/50 niveaux</span>
+    </header>
+    <div class="menu-inner">
+      <div class="logo-wrap">
+        <img src="assets/logo.svg" alt="NEON RUSH" class="logo" width="560" height="180">
+        <p class="tagline">COURIR · SAUTER · SURVIVRE AU RYTHME</p>
+      </div>
+      <nav class="menu-nav" aria-label="Navigation principale">
+        <button class="btn btn-primary btn-big" id="btn-play">▶ JOUER</button>
+        <button class="btn" id="btn-levels">▦ NIVEAUX</button>
+        <button class="btn" id="btn-garage">◆ GARAGE</button>
+        <button class="btn" id="btn-settings">⚙ RÉGLAGES</button>
+        <button class="btn" id="btn-stats">▤ STATISTIQUES</button>
+        <button class="btn btn-ghost" id="btn-help">? AIDE</button>
+      </nav>
+      <p class="menu-foot">50 niveaux · 5 mondes · 8 formes · musiques procédurales · sauvegarde locale</p>
+    </div>
+  </section>
+
+  <!-- ============================ NIVEAUX ============================ -->
+  <section id="screen-levels" class="screen" aria-label="Sélection des niveaux">
+    <header class="sub-header">
+      <button class="btn btn-small btn-back" data-back="menu">← Menu</button>
+      <h2>NIVEAUX</h2>
+      <span class="chip chip-credit">◈ <span data-wallet>0</span></span>
+    </header>
+    <div class="world-tabs" id="world-tabs" role="tablist"></div>
+    <div class="world-banner" id="world-banner"></div>
+    <div class="level-grid" id="level-grid"></div>
+  </section>
+
+  <!-- ============================ GARAGE ============================ -->
+  <section id="screen-garage" class="screen" aria-label="Garage">
+    <header class="sub-header">
+      <button class="btn btn-small btn-back" data-back="menu">← Menu</button>
+      <h2>GARAGE</h2>
+      <span class="chip chip-credit">◈ <span data-wallet>0</span> crédits</span>
+    </header>
+    <div class="garage-layout">
+      <aside class="garage-preview">
+        <canvas id="garage-canvas" width="330" height="250" aria-label="Aperçu du skin"></canvas>
+        <div class="preview-forms" id="preview-forms"></div>
+        <p class="preview-name" id="preview-name">Carré Néon</p>
+        <p class="preview-hint">Clique sur un objet pour l'acheter puis l'équiper.<br>Les crédits se gagnent en terminant les niveaux et en trouvant les pièces secrètes.</p>
+      </aside>
+      <div class="garage-main">
+        <div class="cat-tabs" id="garage-tabs"></div>
+        <div class="item-grid" id="garage-items"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ RÉGLAGES ============================ -->
+  <section id="screen-settings" class="screen" aria-label="Réglages">
+    <header class="sub-header">
+      <button class="btn btn-small btn-back" data-back="menu">← Menu</button>
+      <h2>RÉGLAGES</h2>
+      <span></span>
+    </header>
+    <div class="panel settings-panel">
+      <div class="setting-row">
+        <label for="set-music">Volume musique <span id="set-music-val">70%</span></label>
+        <input type="range" id="set-music" min="0" max="100" step="1" value="70">
+      </div>
+      <div class="setting-row">
+        <label for="set-sfx">Volume effets <span id="set-sfx-val">80%</span></label>
+        <input type="range" id="set-sfx" min="0" max="100" step="1" value="80">
+      </div>
+      <div class="setting-row">
+        <label for="set-quality">Qualité graphique</label>
+        <select id="set-quality">
+          <option value="high">Élevée (tous les effets)</option>
+          <option value="medium">Moyenne (moins de particules)</option>
+          <option value="low">Basse (effets minimaux)</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label for="set-reduce">Réduire les effets visuels (secousse, flashs, vitesse)</label>
+        <input type="checkbox" id="set-reduce" class="switch">
+      </div>
+      <div class="setting-row">
+        <label>Plein écran</label>
+        <button class="btn btn-small" id="btn-fullscreen">⛶ Basculer</button>
+      </div>
+      <div class="setting-row controls-help">
+        <label>Contrôles</label>
+        <div class="keys">
+          <span><kbd>Espace</kbd> / <kbd>↑</kbd> / clic / appui : sauter · agir · maintenir</span>
+          <span><kbd>Échap</kbd> : pause</span>
+          <span><kbd>R</kbd> : recommencer</span>
+          <span><kbd>C</kbd> : checkpoint (entraînement)</span>
+        </div>
+      </div>
+      <div class="setting-row danger-row">
+        <label>Progression</label>
+        <button class="btn btn-small btn-danger" id="btn-reset">Réinitialiser la sauvegarde</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ STATISTIQUES ============================ -->
+  <section id="screen-stats" class="screen" aria-label="Statistiques">
+    <header class="sub-header">
+      <button class="btn btn-small btn-back" data-back="menu">← Menu</button>
+      <h2>STATISTIQUES</h2>
+      <span></span>
+    </header>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="panel world-progress" id="world-progress"></div>
+  </section>
+
+  <!-- ============================ JEU ============================ -->
+  <section id="screen-game" class="screen" aria-label="Jeu">
+    <div id="stage">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <div id="hud">
+        <div class="hud-top">
+          <button class="hud-btn" id="btn-pause" aria-label="Pause">⏸</button>
+          <div class="hud-level">
+            <span class="hud-name" id="hud-level-name">Niveau</span>
+            <span class="diff-chip" id="hud-diff">Easy</span>
+          </div>
+          <div class="hud-progress">
+            <div class="progress-track"><div class="progress-fill" id="hud-bar"></div></div>
+            <span class="progress-pct" id="hud-pct">0%</span>
+          </div>
+          <div class="hud-right">
+            <span class="hud-coins" id="hud-coins" aria-label="Pièces secrètes"><i></i><i></i><i></i></span>
+            <span class="hud-attempts">Tentative <b id="hud-attempts">1</b></span>
+            <span class="hud-best">Record <b id="hud-best">0%</b></span>
+          </div>
+        </div>
+        <div class="hud-practice hidden" id="hud-practice">
+          <span class="practice-tag">ENTRAÎNEMENT</span>
+          <span class="practice-cp">Checkpoints : <b id="hud-cp">0</b></span>
+          <button class="hud-btn hud-btn-text" id="btn-cp">＋ Checkpoint</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="overlay-pause">
+        <div class="overlay-card">
+          <h2>PAUSE</h2>
+          <p class="overlay-sub" id="pause-level">Niveau</p>
+          <div class="overlay-btns">
+            <button class="btn btn-primary" id="btn-resume">▶ Reprendre</button>
+            <button class="btn" id="btn-restart">↻ Recommencer</button>
+            <button class="btn" id="btn-practice-toggle">◈ Mode entraînement</button>
+            <button class="btn btn-ghost" id="btn-quit-level">✕ Quitter</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="overlay-win">
+        <div class="overlay-card win-card">
+          <h2>NIVEAU TERMINÉ</h2>
+          <p class="overlay-sub" id="win-level">Niveau</p>
+          <div class="win-stars" id="win-stars">★★★</div>
+          <div class="win-stats" id="win-stats"></div>
+          <div class="overlay-btns">
+            <button class="btn btn-primary" id="btn-next">▶ Niveau suivant</button>
+            <button class="btn" id="btn-replay">↻ Rejouer</button>
+            <button class="btn btn-ghost" id="btn-win-levels">▦ Niveaux</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dead-tag hidden" id="overlay-dead"></div>
+    </div>
+  </section>
+
+  <!-- ============================ AIDE ============================ -->
+  <div class="modal hidden" id="help-modal" role="dialog" aria-modal="true" aria-label="Aide">
+    <div class="modal-card">
+      <h2>COMMENT JOUER</h2>
+      <p>Le personnage avance tout seul. <b>Une pression = sauter / agir</b>. <b>Maintenir = formes à pression continue</b>.</p>
+      <ul class="help-list">
+        <li><b>PC :</b> Espace, ↑ ou clic gauche pour agir · Échap = pause · R = recommencer · C = checkpoint en entraînement.</li>
+        <li><b>Mobile :</b> appui simple ou maintenu sur l'écran de jeu.</li>
+        <li><b>Cube :</b> saute à chaque pression.</li>
+        <li><b>Ship :</b> maintiens pour monter, relâche pour descendre.</li>
+        <li><b>Ball :</b> chaque pression inverse la gravité.</li>
+        <li><b>UFO :</b> chaque pression donne une impulsion vers le haut.</li>
+        <li><b>Wave :</b> maintiens pour monter en diagonale, relâche pour descendre.</li>
+        <li><b>Robot :</b> plus tu maintiens, plus le saut est haut.</li>
+        <li><b>Spider :</b> chaque pression te téléporte au sol ou au plafond.</li>
+        <li><b>Swing :</b> chaque pression inverse la gravité, même en plein vol.</li>
+        <li><b>Orbes :</b> jaune = saut, bleu = gravité, rose = dash. <b>Pads :</b> saut, gravité. <b>Portails :</b> forme, gravité, vitesse, taille, miroir, téléporteur.</li>
+        <li>Chaque niveau cache <b>3 pièces secrètes</b>. Termine un niveau pour débloquer le suivant et gagner des crédits au Garage.</li>
+      </ul>
+      <div class="overlay-btns">
+        <button class="btn btn-primary" id="btn-help-close">Compris !</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" aria-live="polite"></div>
+</div>
+<script type="module" src="ui.js"></script>
+</body>
+</html>
