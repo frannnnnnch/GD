@@ -11,7 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Assemble render.js
-        run: cat _render_parts/p1.txt _render_parts/p2.txt _render_parts/p3.txt _render_parts/p4.txt _render_parts/p5.txt _render_parts/p6.txt > render.js
+        run: |
+          cat _render_parts/p1.txt _render_parts/p2.txt _render_parts/p3.txt _render_parts/p4.txt _render_parts/p5.txt _render_parts/p6.txt > render.js
+          sed -i 's/^obalAlpha = 1;$/      ctx.globalAlpha = 1;/' render.js
+          sed -i 's/^llRect(sx, y, w, h);$/          ctx.fillRect(sx, y, w, h);/' render.js
+          sed -i 's/^onst fade = on/          const fade = on/' render.js
+          sed -i 's/^olors = skinColors/    const colors = skinColors/' render.js
       - name: Commit render.js
         run: |
           git config user.name "github-actions[bot]"
