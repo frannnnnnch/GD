@@ -1,0 +1,21 @@
+name: assemble-render
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    if: contains(github.event.head_commit.message, 'ASSEMBLE_RENDER')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble render.js
+        run: cat _render_parts/p1.txt _render_parts/p2.txt _render_parts/p3.txt _render_parts/p4.txt _render_parts/p5.txt _render_parts/p6.txt > render.js
+      - name: Commit render.js
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add render.js
+          git commit -m "Assemble render.js depuis les parties"
+          git push
