@@ -313,7 +313,7 @@ export class Renderer {
         ctx.fillRect(par, off, 3, 70);
         if (q === 'high') { ctx.globalAlpha = 0.16; ctx.fillRect(par, off + 80, 3, 18); ctx.fillRect(par, off + 106, 3, 34); }
       }
-obalAlpha = 1;
+      ctx.globalAlpha = 1;
       // circuits
       ctx.strokeStyle = pal.accent; ctx.globalAlpha = 0.1; ctx.lineWidth = 1.5;
       const grid = 80;
@@ -471,7 +471,7 @@ obalAlpha = 1;
           ctx.save();
           glow(brk ? acc2 : acc, 12);
           ctx.fillStyle = brk ? 'rgba(255,43,214,0.16)' : 'rgba(10,14,40,0.92)';
-llRect(sx, y, w, h);
+          ctx.fillRect(sx, y, w, h);
           noGlow();
           ctx.lineWidth = 2.5; ctx.strokeStyle = brk ? acc2 : acc;
           ctx.setLineDash(brk ? [8, 6] : []);
@@ -621,7 +621,7 @@ llRect(sx, y, w, h);
           const ph = (((eng._clock(o, eng.cx) / o.period + (o.phase || 0)) % 1) + 1) % 1;
           const duty = o.duty ?? 0.55;
           const on = ph < duty;
-onst fade = on ? clamp((duty - ph) * 6, 0.35, 1) : 0.12;
+          const fade = on ? clamp((duty - ph) * 6, 0.35, 1) : 0.12;
           ctx.save();
           ctx.globalAlpha = on ? 1 : 0.4;
           glow(o._on ? acc : acc2, 10);
@@ -780,7 +780,7 @@ onst fade = on ? clamp((duty - ph) * 6, 0.35, 1) : 0.12;
   // --- joueur + traînée
   _player(ctx, eng, skin, camX, mirror, fx, time, q, reduceFx) {
     const X = (x) => (mirror ? VIEW_W - (x - camX) : x - camX);
-olors = skinColors(skin, time);
+    const colors = skinColors(skin, time);
     const s = eng.w;
     const px = X(eng.cx), py = eng.cy;
     // traînée
