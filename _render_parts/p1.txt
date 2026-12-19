@@ -1,0 +1,181 @@
+// NEON RUSH - rendu Canvas 2D procédural (aucune image externe)
+// Fond animé + parallaxe par monde, obstacles néon, formes, traînée, particules, effets.
+
+import { VIEW_W, VIEW_H, CEIL_Y, GROUND_Y, SPEEDS } from './physics.js';
+import { shopItem } from './progression.js';
+
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+export function getSkin(save) {
+  const eq = (save && save.equipped) || {};
+  const col = shopItem('color', eq.color) || shopItem('color', 'cyan');
+  return {
+    cube: eq.cube || 'square',
+    pattern: eq.pattern || 'none',
+    colorId: col.id,
+    c1: col.c1,
+    c2: col.c2,
+    rainbow: !!col.rainbow,
+    trail: eq.trail || 'line',
+    death: eq.death || 'burst',
+    glow: eq.glow || 'soft',
+    anim: eq.anim || 'spin',
+  };
+}
+
+export function skinColors(skin, time) {
+  if (skin.rainbow) {
+    const h = (time * 90) % 360;
+    return { c1: `hsl(${h}, 100%, 62%)`, c2: `hsl(${(h + 70) % 360}, 100%, 55%)` };
+  }
+  return { c1: skin.c1, c2: skin.c2 };
+}
+
+// ---------------------------------------------------------------------------
+// Chemin de la forme du joueur (centré en 0,0, taille s)
+// ---------------------------------------------------------------------------
+function shapePath(ctx, id, s) {
+  const r = s / 2;
+  ctx.beginPath();
+  switch (id) {
+    case 'diamond':
+      ctx.moveTo(0, -r * 1.1); ctx.lineTo(r * 1.1, 0); ctx.lineTo(0, r * 1.1); ctx.lineTo(-r * 1.1, 0); ctx.closePath();
+      break;
+    case 'hex': {
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TAU - Math.PI / 2;
+        const x = Math.cos(a) * r, y = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      break;
+    }
+    case 'circuit': {
+      const c = r * 0.25;
+      ctx.moveTo(-r + c, -r); ctx.lineTo(r, -r); ctx.lineTo(r, r - c); ctx.lineTo(r - c, r);
+      ctx.lineTo(-r, r); ctx.lineTo(-r, -r + c); ctx.closePath();
+      break;
+    }
+    case 'glitch':
+      ctx.rect(-r, -r, r * 1.7, r * 2); ctx.rect(-r * 0.7, -r * 0.75, r * 1.7, r * 1.7); ctx.rect(-r, -r * 0.6, r * 2, r * 1.2);
+      break;
+    case 'crystal':
+      ctx.moveTo(0, -r * 1.15); ctx.lineTo(r * 0.85, -r * 0.35); ctx.lineTo(r * 0.55, r); ctx.lineTo(-r * 0.55, r);
+      ctx.lineTo(-r * 0.85, -r * 0.35); ctx.closePath();
+      break;
+    case 'star': {
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r * 1.08 : r * 0.5;
+        const a = (i / 10) * TAU - Math.PI / 2;
+        const x = Math.cos(a) * rad, y = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      break;
+    }
+    case 'prism':
+      ctx.moveTo(0, -r * 1.1); ctx.lineTo(r * 1.05, r * 0.9); ctx.lineTo(-r * 1.05, r * 0.9); ctx.closePath();
+      break;
+    default:
+      ctx.rect(-r, -r, s, s);
+  }
+}
+
+function drawPattern(ctx, pattern, s, color) {
+  const r = s / 2;
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.55;
+  ctx.lineWidth = Math.max(1.2, s * 0.06);
+  switch (pattern) {
+    case 'stripes':
+      for (let i = -4; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(-r + i * r * 0.5 - r, -r); ctx.lineTo(-r + i * r * 0.5 + r, r); ctx.stroke(); }
+      break;
+    case 'checker':
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) ctx.fillRect(-r + i * r / 2, -r + j * r / 2, r / 2, r / 2);
+      break;
+    case 'grid':
+      for (let i = 1; i < 4; i++) {
+        ctx.beginPath(); ctx.moveTo(-r + (i * s) / 4, -r); ctx.lineTo(-r + (i * s) / 4, r); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-r, -r + (i * s) / 4); ctx.lineTo(r, -r + (i * s) / 4); ctx.stroke();
+      }
+      break;
+    case 'dots':
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { ctx.beginPath(); ctx.arc(-r + r * 0.66 + i * r * 0.68 - r * 0.33, -r + r * 0.66 + j * r * 0.68 - r * 0.33, r * 0.16, 0, TAU); ctx.fill(); }
+      break;
+    case 'chevron':
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.7 + i * r * 0.6, -r * 0.5); ctx.lineTo(-r * 0.25 + i * r * 0.6, 0); ctx.lineTo(-r * 0.7 + i * r * 0.6, r * 0.5);
+        ctx.stroke();
+      }
+      break;
+    case 'scan':
+      for (let i = 0; i < 5; i++) ctx.fillRect(-r, -r + (i * s) / 5 + s * 0.04, s, s * 0.055);
+      break;
+    default: break;
+  }
+  ctx.restore();
+}
+
+// Dessine le joueur (une forme) centré sur (0,0), taille s, sans translation
+export function drawForm(ctx, form, s, skin, colors, opt = {}) {
+  const r = s / 2;
+  const { c1, c2 } = colors;
+  ctx.save();
+  if (skin.glow !== 'soft') {
+    ctx.shadowColor = c1;
+    ctx.shadowBlur = skin.glow === 'halo' ? 26 : skin.glow === 'pulse' ? 14 + 8 * Math.sin((opt.time || 0) * 6) : 16;
+  }
+  if (form === 'cube') {
+    ctx.save();
+    if (skin.anim !== 'float') ctx.rotate(opt.spin || 0);
+    let sx = 1, sy = 1;
+    if (skin.anim === 'pulse') { const k = 1 + 0.08 * Math.sin((opt.time || 0) * 8); sx = k; sy = k; }
+    else if (skin.anim === 'wobble') { sx = 1 + 0.12 * Math.sin((opt.time || 0) * 10); sy = 2 - sx; }
+    else if (skin.anim === 'tilt') ctx.rotate(Math.sin((opt.time || 0) * 4) * 0.18);
+    ctx.scale(sx, sy);
+    if (skin.anim === 'float') ctx.translate(0, Math.sin((opt.time || 0) * 3.5) * s * 0.08);
+    ctx.fillStyle = c2;
+    ctx.globalAlpha = 0.9;
+    ctx.save(); ctx.translate(-s * 0.34, s * 0.34); shapePath(ctx, skin.cube, s); ctx.fill(); ctx.restore();
+    ctx.globalAlpha = 1;
+    shapePath(ctx, skin.cube, s);
+    const g = ctx.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, c1); g.addColorStop(1, c2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    if (skin.pattern !== 'none') {
+      ctx.save();
+      shapePath(ctx, skin.cube, s);
+      ctx.clip();
+      drawPattern(ctx, skin.pattern, s, '#04101f');
+      ctx.restore();
+    }
+    shapePath(ctx, skin.cube, s);
+    ctx.lineWidth = Math.max(2, s * 0.07);
+    ctx.strokeStyle = '#ffffff';
+    ctx.globalAlpha = 0.85;
+    ctx.stroke();
+    ctx.restore();
+  } else if (form === 'ship') {
+    ctx.rotate(clamp((opt.vy || 0) / 520, -1, 1) * 0.55);
+    ctx.beginPath();
+    ctx.moveTo(r * 1.25, 0); ctx.lineTo(-r * 0.6, -r * 0.78); ctx.lineTo(-r * 0.95, 0); ctx.lineTo(-r * 0.6, r * 0.78); ctx.closePath();
+    const g = ctx.createLinearGradient(-r, 0, r, 0); g.addColorStop(0, c2); g.addColorStop(1, c1);
+    ctx.fillStyle = g; ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85;
+    ctx.beginPath(); ctx.ellipse(r * 0.25, 0, r * 0.32, r * 0.2, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = c1; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.9; ctx.stroke();
+    if (skin.pattern !== 'none') { ctx.save(); ctx.beginPath(); ctx.rect(-r, -r * 0.8, r * 1.6, r * 1.6); ctx.clip(); drawPattern(ctx, skin.pattern, s * 0.8, '#04101f'); ctx.restore(); }
+  } else if (form === 'ball') {
+    ctx.rotate((opt.roll || 0));
+    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.2, 0, 0, r);
+    g.addColorStop(0, c1); g.addColorStop(1, c2);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fillStyle = g; ctx.fill();
+    if (skin.pattern !== 'none') { ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.clip(); drawPattern(ctx, skin.pattern, s, '#04101f'); ctx.restore(); }
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.strokeStyle = '#fff'; ctx.globalAlpha = 0.8; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.45, 0, TAU); ctx.stroke();
