@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1040"/>
+      <stop offset="1" stop-color="#1f0a4a"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00f0ff"/>
+      <stop offset="0.6" stop-color="#5a7bff"/>
+      <stop offset="1" stop-color="#ff2bd6"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <g opacity="0.25" stroke="#00f0ff" stroke-width="3">
+    <path d="M0 380 H512 M0 430 H512 M60 0 V512 M160 0 V512 M260 0 V512 M360 0 V512 M460 0 V512"/>
+  </g>
+  <g transform="translate(256 256)" filter="url(#glow)">
+    <polygon points="-120,0 0,-120 120,0 0,120" fill="none" stroke="url(#g)" stroke-width="18"/>
+    <polygon points="-56,0 0,-56 56,0 0,56" fill="url(#g)"/>
+    <line x1="-210" y1="-40" x2="-150" y2="-40" stroke="#00f0ff" stroke-width="14" stroke-linecap="round" opacity="0.75"/>
+    <line x1="-230" y1="40" x2="-150" y2="40" stroke="#ff2bd6" stroke-width="14" stroke-linecap="round" opacity="0.75"/>
+  </g>
+  <text x="256" y="452" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-weight="900" font-size="58" letter-spacing="8" fill="#8fe9ff">NEON RUSH</text>
+</svg>

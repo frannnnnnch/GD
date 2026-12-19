@@ -1,0 +1,12 @@
+{
+  "name": "neon-rush",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NEON RUSH - jeu de plateforme rythmique 2D (HTML5 Canvas, sans build)",
+  "scripts": {
+    "test": "node tools/smoke-test.mjs && node tools/validate-levels.mjs",
+    "validate": "node tools/validate-levels.mjs",
+    "patterns": "node tools/validate-patterns.mjs"
+  }
+}
