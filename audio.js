@@ -129,7 +129,7 @@ export class AudioEngine {
       case 'death': this._noise(0.35, 0.5, 500, 0.5); this._tone('sawtooth', 320, 55, 0.42, 0.3); break;
       case 'win': [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => this._tone('triangle', f, f, 0.22, 0.22), i * 90)); break;
       case 'click': this._tone('square', 880, 660, 0.05, 0.1); break;
-      case 'buy': this._tone('triangle', 660, 990, 0.1, 0.18); setTimeout(() => this._tone('triangle', 1320, 1320, 0.16, 0.16), 90); break;
+      case 'buy': this._tone('triangle', 660, 990, 0.1, 0.18); setTimeout(() => this._tone('triangle', 1320, 1320, 0.14, 0.16), 90); break;
       case 'error': this._tone('square', 180, 120, 0.16, 0.16); break;
       default: break;
     }
